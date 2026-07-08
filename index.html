@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSU Grant Value Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14182B;
+    --ink-soft: #4A5066;
+    --muted: #868C9E;
+    --paper: #FAFAF8;
+    --card: #FFFFFF;
+    --line: #E3E1DA;
+    --line-strong: #C9C6BC;
+    --emerald: #1F7A63;
+    --emerald-deep: #0F4E3F;
+    --emerald-tint: #E6F2ED;
+    --gold: #A97A1F;
+    --gold-deep: #6B4C10;
+    --gold-tint: #F6EDDD;
+    --danger: #A33C2D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 28px 80px;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-deep);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 600;
+    font-size: 32px;
+    margin: 0 0 8px;
+    line-height: 1.15;
+  }
+  .subhead {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin: 0 0 40px;
+    max-width: 52ch;
+    line-height: 1.55;
+  }
+  .sheet {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
+    padding: 26px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-of-type { border-bottom: none; }
+  .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  .row-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .row-help {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+  .field-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  input[type="number"], select {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--emerald);
+  }
+  input[type="number"] {
+    width: 200px;
+  }
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 1;
+  }
+  select {
+    cursor: pointer;
+    width: 90px;
+  }
+  .rate-input { width: 130px; }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--emerald-deep);
+    background: var(--emerald-tint);
+    border: 1px solid var(--emerald);
+    border-radius: 3px;
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: #D9EBE3; }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .rate-status {
+    font-size: 12px;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .rate-status.ok { color: var(--emerald-deep); }
+  .rate-status.err { color: var(--danger); }
+  .rate-status.pending { color: var(--muted); }
+  .total-block {
+    margin-top: 32px;
+    padding: 34px 28px;
+    background: var(--ink);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .total-copy .eyebrow2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9FB8AE;
+    margin: 0 0 8px;
+  }
+  .total-figure {
+    font-family: 'Source Serif 4', serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: #FBFAF8;
+    margin: 0;
+    line-height: 1;
+  }
+  .total-formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: #B9C4C0;
+    margin-top: 10px;
+  }
+  .seal {
+    flex-shrink: 0;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+  }
+  .seal::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(169,122,31,0.5);
+    border-radius: 50%;
+  }
+  .seal-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    line-height: 1.4;
+  }
+  .peryear-block {
+    margin-top: 14px;
+    padding: 22px 28px;
+    background: var(--gold-tint);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+  }
+  .eyebrow3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    margin: 0 0 6px;
+  }
+  .peryear-figure {
+    font-family: 'Source Serif 4', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1;
+  }
+  .peryear-formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .footnote {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 1fr; }
+    .num { display: none; }
+    input[type="number"] { width: 100%; }
+    .total-block { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="eyebrow">Offer letter worksheet</p>
+  <h1>RSU grant value calculator</h1>
+  <p class="subhead">Enter the number of RSUs in the offer and the current FMV per unit to get the total grant value in INR, for use in candidate offer letters.</p>
+
+  <div class="sheet">
+    <div class="row">
+      <div class="num">01</div>
+      <div>
+        <p class="row-label">Number of RSUs granted</p>
+        <p class="row-help">Total quantity of RSUs being offered, before any vesting schedule.</p>
+        <div class="field-line">
+          <input type="number" id="rsuCount" min="0" step="1" placeholder="e.g. 500" inputmode="numeric">
+          <span style="font-size:13px; color:var(--muted);">RSUs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">02</div>
+      <div>
+        <p class="row-label">FMV per RSU</p>
+        <p class="row-help">Fair market value of one RSU as of the grant/offer date. Select the currency it's quoted in.</p>
+        <div class="field-line">
+          <input type="number" id="fmvPrice" min="0" step="0.01" placeholder="e.g. 45.20">
+          <select id="fmvCurrency">
+            <option value="USD">USD</option>
+            <option value="INR">INR</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" id="rateRow">
+      <div class="num">03</div>
+      <div>
+        <p class="row-label">USD → INR exchange rate</p>
+        <p class="row-help">Used only when FMV above is quoted in USD. Fetch a live reference rate or enter one manually.</p>
+        <div class="field-line">
+          <input type="number" class="rate-input" id="fxRate" min="0" step="0.01" value="95.00">
+          <button id="fetchRateBtn" type="button">Fetch live rate</button>
+        </div>
+        <p class="rate-status pending" id="rateStatus">Showing a static reference rate. Click "Fetch live rate" for a current figure, or enter one manually.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">04</div>
+      <div>
+        <p class="row-label">Vesting period (years)</p>
+        <p class="row-help">Number of years the total grant vests over. Used to work out an even per-year RSU value in INR.</p>
+        <div class="field-line">
+          <input type="number" id="vestYears" min="0" step="0.5" placeholder="e.g. 4">
+          <span style="font-size:13px; color:var(--muted);">years</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="total-block">
+    <div class="total-copy">
+      <p class="eyebrow2">Total RSU value</p>
+      <p class="total-figure" id="totalFigure">₹0</p>
+      <p class="total-formula" id="totalFormula">0 RSUs × ₹0.00 = ₹0</p>
+    </div>
+    <div class="seal">
+      <div class="seal-text">Equity<br>grant<br>total</div>
+    </div>
+  </div>
+
+  <div class="peryear-block" id="peryearBlock">
+    <div class="peryear-copy">
+      <p class="eyebrow3">Per year RSU value (vesting-linear)</p>
+      <p class="peryear-figure" id="peryearFigure">₹0</p>
+      <p class="peryear-formula" id="peryearFormula">₹0 total ÷ 0 years = ₹0 / year</p>
+    </div>
+  </div>
+
+  <p class="footnote">
+    This is a worksheet aid for drafting offer letters, not a live market data feed or valuation guarantee. FMV should be confirmed against the company's latest 409A valuation, cap table, or board-approved price before it goes into a signed offer. The exchange rate fetch (when it works) uses a public reference API and may differ slightly from bank or brokerage conversion rates.
+  </p>
+</div>
+
+<script>
+  const rsuCountEl = document.getElementById('rsuCount');
+  const fmvPriceEl = document.getElementById('fmvPrice');
+  const fmvCurrencyEl = document.getElementById('fmvCurrency');
+  const fxRateEl = document.getElementById('fxRate');
+  const rateRowEl = document.getElementById('rateRow');
+  const rateStatusEl = document.getElementById('rateStatus');
+  const fetchBtn = document.getElementById('fetchRateBtn');
+  const totalFigureEl = document.getElementById('totalFigure');
+  const totalFormulaEl = document.getElementById('totalFormula');
+  const vestYearsEl = document.getElementById('vestYears');
+  const peryearFigureEl = document.getElementById('peryearFigure');
+  const peryearFormulaEl = document.getElementById('peryearFormula');
+
+  function formatINR(num) {
+    if (!isFinite(num)) return '₹0';
+    return '₹' + Math.round(num).toLocaleString('en-IN');
+  }
+
+  function formatPlain(num, currency) {
+    const symbol = currency === 'USD' ? '$' : '₹';
+    return symbol + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function toggleRateRow() {
+    rateRowEl.style.display = fmvCurrencyEl.value === 'USD' ? 'grid' : 'none';
+  }
+
+  function recalc() {
+    const count = parseFloat(rsuCountEl.value) || 0;
+    const fmv = parseFloat(fmvPriceEl.value) || 0;
+    const currency = fmvCurrencyEl.value;
+    const rate = parseFloat(fxRateEl.value) || 0;
+
+    let totalINR;
+    let formula;
+    if (currency === 'USD') {
+      totalINR = count * fmv * rate;
+      formula = count.toLocaleString('en-IN') + ' RSUs × ' + formatPlain(fmv, 'USD') + ' × ' + rate.toFixed(2) + ' (USD-INR) = ' + formatINR(totalINR);
+    } else {
+      totalINR = count * fmv;
+      formula = count.toLocaleString('en-IN') + ' RSUs × ' + formatPlain(fmv, 'INR') + ' = ' + formatINR(totalINR);
+    }
+    totalFigureEl.textContent = formatINR(totalINR);
+    totalFormulaEl.textContent = formula;
+
+    const years = parseFloat(vestYearsEl.value) || 0;
+    if (years > 0) {
+      const perYear = totalINR / years;
+      peryearFigureEl.textContent = formatINR(perYear) + ' / year';
+      peryearFormulaEl.textContent = formatINR(totalINR) + ' total ÷ ' + years + ' year' + (years === 1 ? '' : 's') + ' = ' + formatINR(perYear) + ' / year';
+    } else {
+      peryearFigureEl.textContent = '—';
+      peryearFormulaEl.textContent = 'Enter a vesting period above to see the per-year RSU value.';
+    }
+  }
+
+  async function fetchLiveRate() {
+    fetchBtn.disabled = true;
+    fetchBtn.textContent = 'Fetching…';
+    rateStatusEl.className = 'rate-status pending';
+    rateStatusEl.textContent = 'Fetching latest USD-INR rate…';
+
+    const cacheBuster = Date.now();
+    const sources = [
+      {
+        url: `https://www.freeforexapi.com/api/live?pairs=USDINR&_=${cacheBuster}`,
+        parse: (d) => d && d.rates && d.rates.USDINR && d.rates.USDINR.rate,
+        dateOf: (d) => {
+          const ts = d && d.rates && d.rates.USDINR && d.rates.USDINR.timestamp;
+          return ts ? new Date(ts * 1000).toLocaleString() : null;
+        },
+        kind: 'near-live market quote',
+        label: 'freeforexapi.com'
+      },
+      {
+        url: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json?_=${cacheBuster}`,
+        parse: (d) => d && d.usd && d.usd.inr,
+        dateOf: (d) => d && d.date,
+        kind: 'daily reference rate',
+        label: 'jsDelivr currency-api'
+      },
+      {
+        url: `https://latest.currency-api.pages.dev/v1/currencies/usd.json?_=${cacheBuster}`,
+        parse: (d) => d && d.usd && d.usd.inr,
+        dateOf: (d) => d && d.date,
+        kind: 'daily reference rate',
+        label: 'currency-api (Cloudflare mirror)'
+      },
+      {
+        url: `https://api.frankfurter.app/latest?from=USD&to=INR&_=${cacheBuster}`,
+        parse: (d) => d && d.rates && d.rates.INR,
+        dateOf: (d) => d && d.date,
+        kind: 'daily official reference rate (ECB)',
+        label: 'Frankfurter'
+      },
+      {
+        url: `https://open.er-api.com/v6/latest/USD?_=${cacheBuster}`,
+        parse: (d) => d && d.rates && d.rates.INR,
+        dateOf: (d) => d && d.time_last_update_utc,
+        kind: 'daily reference rate',
+        label: 'open.er-api.com'
+      }
+    ];
+
+    for (const source of sources) {
+      try {
+        const res = await fetch(source.url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const rate = source.parse(data);
+        if (rate) {
+          fxRateEl.value = Number(rate).toFixed(4);
+          const now = new Date();
+          const asOf = source.dateOf ? source.dateOf(data) : null;
+          rateStatusEl.className = 'rate-status ok';
+          rateStatusEl.textContent = 'Fetched a ' + source.kind + ' from ' + source.label +
+            (asOf ? ' (dated ' + asOf + ')' : '') +
+            ' — pulled just now at ' + now.toLocaleTimeString() + '. You can still edit it manually.';
+          recalc();
+          fetchBtn.disabled = false;
+          fetchBtn.textContent = 'Fetch live rate';
+          return;
+        }
+      } catch (e) {
+        continue;
+      }
+    }
+
+    rateStatusEl.className = 'rate-status err';
+    rateStatusEl.textContent = 'Could not reach a live rate source right now (this can happen in restricted preview windows). Enter the current USD-INR rate manually — check RBI, XE, or Google Finance for today\u2019s figure.';
+    fetchBtn.disabled = false;
+    fetchBtn.textContent = 'Retry fetch';
+  }
+
+  [rsuCountEl, fmvPriceEl, fmvCurrencyEl, fxRateEl, vestYearsEl].forEach(el => {
+    el.addEventListener('input', recalc);
+    el.addEventListener('change', recalc);
+  });
+  fmvCurrencyEl.addEventListener('change', toggleRateRow);
+  fetchBtn.addEventListener('click', fetchLiveRate);
+
+  toggleRateRow();
+  recalc();
+  fetchLiveRate();
+</script>
+</body>
+</html>
